@@ -1,3 +1,10 @@
+# [1.13.0-rc.2](https://github.com/carteracredit/workflow/compare/v1.13.0-rc.1...v1.13.0-rc.2) (2026-12-08)
+
+
+### Features
+
+* send caseId when a createLoan node omits it ([1fcbc22](https://github.com/carteracredit/workflow/commit/1fcbc22b841b6dd2fd9fd782fbaf9dbada4540f4))
+
 # [1.13.0-rc.1](https://github.com/carteracredit/workflow/compare/v1.12.0...v1.13.0-rc.1) (2026-11-06)
 
 
