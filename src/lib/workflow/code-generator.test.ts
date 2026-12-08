@@ -5610,6 +5610,26 @@ describe("NLS node code generation", () => {
 		expect(result.code).toContain(
 			'_nlsBody["productCode"] = event.payload.productCode as string;',
 		);
+		expect(result.code).toContain(
+			'_nlsBody["caseId"] = event.payload.caseId as string;',
+		);
+	});
+
+	it("does not inject caseId for an NLS call other than createLoan", () => {
+		const cfg: NLSNodeConfig = {
+			functionId: "getLoan",
+			fields: [{ fieldId: "loanNumber", value: "1", source: "discovered" }],
+			failureHandling: {
+				onFailure: "continue",
+				maxRetries: 0,
+				retryCount: 0,
+				cacheStrategy: "always-execute",
+				timeout: 30000,
+			},
+		};
+		const { nodes, edges } = makeNlsWorkflow(cfg);
+		const result = generateWorkflowCode(nodes, edges);
+		expect(result.code).not.toContain('_nlsBody["caseId"]');
 	});
 
 	it("should auto-inject createdAt from the case for createLoan when not mapped", () => {

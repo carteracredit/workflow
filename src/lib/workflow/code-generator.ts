@@ -1725,6 +1725,12 @@ function generateNLSStep(
 		}
 		if (
 			functionId === "createLoan" &&
+			!fields.some((f) => f.fieldId === "caseId" && f.value)
+		) {
+			code += `${indent}\t_nlsBody["caseId"] = event.payload.caseId as string;\n`;
+		}
+		if (
+			functionId === "createLoan" &&
 			!fields.some((f) => f.fieldId === "productCode" && f.value)
 		) {
 			code += `${indent}\t_nlsBody["productCode"] = event.payload.productCode as string;\n`;
