@@ -100,3 +100,4 @@ Stack: Next.js App Router, React 19, Tailwind, shadcn, OpenNext on Cloudflare Wo
 <!-- agents append durable, repo-specific facts here -->
 
 - The createLoan code generator writes `_nlsBody["caseId"] = event.payload.caseId as string` when the node does not map `caseId`. Other NLS functions do not get that line.
+- `validateWorkflow` rejects a `createLoan` node that has no upstream Promotion node, and rejects one whose `loanAmount`, `term`, or `interestRate` is not exactly `${alias.netLoanAmount}`, `${alias.selectedTerm}`, or `${alias.interestRate}` for an upstream Promotion alias. Those are errors, so publish stays closed.
