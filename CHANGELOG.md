@@ -1,3 +1,10 @@
+# [1.13.0-rc.3](https://github.com/carteracredit/workflow/compare/v1.13.0-rc.2...v1.13.0-rc.3) (2026-12-10)
+
+
+### Features
+
+* require createLoan amount, term, and rate from a promotion ([d44616d](https://github.com/carteracredit/workflow/commit/d44616d7e2f2e788e497c477aa946ea0cd7aca58))
+
 # [1.13.0-rc.2](https://github.com/carteracredit/workflow/compare/v1.13.0-rc.1...v1.13.0-rc.2) (2026-12-08)
 
 
