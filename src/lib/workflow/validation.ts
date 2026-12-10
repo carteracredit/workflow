@@ -655,20 +655,48 @@ export function validateWorkflow(
 			}
 
 			if (nlsCfg?.functionId === "createLoan") {
-				const loanAmountMapped = (nlsCfg.fields ?? []).some(
-					(f) => f.fieldId === "loanAmount" && Boolean(f.value?.trim()),
-				);
-				const hasUpstreamPromotion = findUpstreamNodes(
+				const upstreamPromotions = findUpstreamNodes(
 					node.id,
 					nodes,
 					edges,
-				).some((n) => n.type === "Promotion");
-				if (hasUpstreamPromotion && !loanAmountMapped) {
+				).filter((candidate) => candidate.type === "Promotion");
+				if (upstreamPromotions.length === 0) {
 					errors.push({
 						nodeId: node.id,
-						message: `"${node.title}": hay un nodo Promotion aguas arriba; mapea loanAmount a \${promo.netLoanAmount} del nodo de promoción que corresponda`,
-						severity: "warning",
+						message: `"${node.title}": createLoan needs a Promotion node before it so amount, term and rate are validated`,
+						severity: "error",
 					});
+				} else {
+					const aliases = buildAliasMap(nodes);
+					const accepted = new Map<string, Set<string>>([
+						["loanAmount", new Set<string>()],
+						["term", new Set<string>()],
+						["interestRate", new Set<string>()],
+					]);
+					for (const promotion of upstreamPromotions) {
+						const alias = aliases.get(promotion.id);
+						if (!alias) continue;
+						accepted.get("loanAmount")?.add(`\${${alias}.netLoanAmount}`);
+						accepted.get("term")?.add(`\${${alias}.selectedTerm}`);
+						accepted.get("interestRate")?.add(`\${${alias}.interestRate}`);
+					}
+					for (const fieldId of [
+						"loanAmount",
+						"term",
+						"interestRate",
+					] as const) {
+						const value = (nlsCfg.fields ?? [])
+							.find((field) => field.fieldId === fieldId)
+							?.value?.trim();
+						if (!value || !accepted.get(fieldId)?.has(value)) {
+							const sample = [...(accepted.get(fieldId) ?? [])][0] ?? fieldId;
+							errors.push({
+								nodeId: node.id,
+								message: `"${node.title}": map ${fieldId} from an upstream Promotion node (${sample})`,
+								severity: "error",
+							});
+						}
+					}
 				}
 				const hasCoapplicantPrequal = nodes.some((candidate) => {
 					if (candidate.type !== "NLS") return false;
