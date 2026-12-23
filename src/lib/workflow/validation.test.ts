@@ -2498,6 +2498,77 @@ describe("NLS node validation", () => {
 		).toBe(true);
 	});
 
+	it("errors when createLoan maps from an earlier Promotion node", () => {
+		const first: WorkflowNode = {
+			id: "promo-a",
+			type: "Promotion",
+			title: "Early",
+			description: "",
+			roles: ["seller"],
+			config: {},
+			position: { x: 0, y: 0 },
+			groupId: null,
+		};
+		const second: WorkflowNode = {
+			id: "promo-b",
+			type: "Promotion",
+			title: "Final",
+			description: "",
+			roles: ["seller"],
+			config: {},
+			position: { x: 40, y: 0 },
+			groupId: null,
+		};
+		const cfg: NLSNodeConfig = {
+			...createDefaultNLSConfig(),
+			functionId: "createLoan",
+			fields: [
+				{
+					fieldId: "loanAmount",
+					value: "${early.netLoanAmount}",
+					source: "discovered",
+				},
+				{
+					fieldId: "term",
+					value: "${early.selectedTerm}",
+					source: "discovered",
+				},
+				{
+					fieldId: "interestRate",
+					value: "${early.interestRate}",
+					source: "discovered",
+				},
+			],
+		};
+		const { nodes, edges } = makeNlsWorkflow(
+			cfg,
+			[first, second],
+			[
+				{ id: "e1", from: "promo-a", to: "promo-b", label: null },
+				{ id: "e2", from: "promo-b", to: "nls-1", label: null },
+			],
+		);
+		const errors = validateWorkflow(nodes, edges);
+		expect(errors.some((e) => e.message.includes("map loanAmount"))).toBe(true);
+	});
+
+	it("errors when a Promotion node includes the client role", () => {
+		const promotion: WorkflowNode = {
+			id: "promo-client",
+			type: "Promotion",
+			title: "Offer",
+			description: "",
+			roles: ["client"],
+			config: {},
+			position: { x: 0, y: 0 },
+			groupId: null,
+		};
+		const errors = validateWorkflow([promotion], []);
+		expect(
+			errors.some((e) => e.message.includes("cannot include the client role")),
+		).toBe(true);
+	});
+
 	it("accepts createLoan mapped from the second of two Promotion nodes", () => {
 		const first: WorkflowNode = {
 			id: "promo-a",
