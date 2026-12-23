@@ -1,3 +1,10 @@
+# [1.13.0-rc.4](https://github.com/carteracredit/workflow/compare/v1.13.0-rc.3...v1.13.0-rc.4) (2026-12-23)
+
+
+### Features
+
+* require createLoan mapping from the last promotion ([8b3c35c](https://github.com/carteracredit/workflow/commit/8b3c35c6d74853ded263454ceb7c1111807a2573))
+
 # [1.13.0-rc.3](https://github.com/carteracredit/workflow/compare/v1.13.0-rc.2...v1.13.0-rc.3) (2026-12-10)
 
 
