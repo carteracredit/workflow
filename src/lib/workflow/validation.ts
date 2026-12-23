@@ -95,6 +95,16 @@ export function validateWorkflow(
 		});
 	}
 
+	nodes.forEach((node) => {
+		if (node.type === "Promotion" && node.roles.includes("client")) {
+			errors.push({
+				nodeId: node.id,
+				message: `"${node.title}": a Promotion node cannot include the client role`,
+				severity: "error",
+			});
+		}
+	});
+
 	// Validación 2: Form, Challenge y Promotion requieren al menos un rol
 	const NODES_WITH_REQUIRED_ROLES = [
 		"Form",
@@ -660,6 +670,16 @@ export function validateWorkflow(
 					nodes,
 					edges,
 				).filter((candidate) => candidate.type === "Promotion");
+				const lastPromotions = upstreamPromotions.filter(
+					(promotion) =>
+						!upstreamPromotions.some(
+							(other) =>
+								other.id !== promotion.id &&
+								findUpstreamNodes(other.id, nodes, edges).some(
+									(node) => node.id === promotion.id,
+								),
+						),
+				);
 				if (upstreamPromotions.length === 0) {
 					errors.push({
 						nodeId: node.id,
@@ -673,7 +693,7 @@ export function validateWorkflow(
 						["term", new Set<string>()],
 						["interestRate", new Set<string>()],
 					]);
-					for (const promotion of upstreamPromotions) {
+					for (const promotion of lastPromotions) {
 						const alias = aliases.get(promotion.id);
 						if (!alias) continue;
 						accepted.get("loanAmount")?.add(`\${${alias}.netLoanAmount}`);
